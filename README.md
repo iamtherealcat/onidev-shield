@@ -87,7 +87,7 @@ dotnet run --project tests\Onidev.Shield.Assistent.Tests
 powershell -NoProfile -ExecutionPolicy Bypass -File engine\tests\Invoke-WaechterTests.ps1
 ```
 
-The same tests run on GitHub, see `.github/workflows/ci.yml`.
+`.github/workflows/ci.yml` contains the same tests for GitHub Actions. The workflow is started by hand.
 
 ## Project layout
 

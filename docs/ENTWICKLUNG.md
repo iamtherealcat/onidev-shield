@@ -146,7 +146,7 @@ Regeln für neue Tests:
   Code. Auffällige Wörter erst zur Laufzeit zusammensetzen (`Join-WaechterTestText`).
 - Zu jeder Erkennung gehört ein Fehlalarm-Test mit einem normalen, ähnlichen Fall.
 
-`.github\workflows\ci.yml` baut die Lösung und führt alle drei Testläufe auf GitHub aus.
+`.github\workflows\ci.yml` baut die Lösung und führt alle drei Testläufe auf GitHub aus. Der Lauf wird von Hand gestartet.
 
 ## 4. Konventionen
 
