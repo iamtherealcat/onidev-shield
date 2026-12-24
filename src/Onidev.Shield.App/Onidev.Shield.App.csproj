@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>OnidevShield</AssemblyName>
+    <RootNamespace>Onidev.Shield.App</RootNamespace>
+    <AssemblyTitle>ONIDEV Shield</AssemblyTitle>
+    <Description>Oberfläche für die Wächter-Engine: findet versteckte Autostarts, Systemschwächen und versteckte Befehle in Projekten.</Description>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <EngineQuelle Condition="'$(EngineQuelle)' == ''">$(MSBuildThisFileDirectory)..\..\engine</EngineQuelle>
+    <EngineQuelle>$([System.IO.Path]::GetFullPath('$(EngineQuelle)').TrimEnd('\'))</EngineQuelle>
+    <EngineOptional Condition="'$(EngineOptional)' == ''">false</EngineOptional>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Onidev.Shield.Core\Onidev.Shield.Core.csproj" />
+    <ProjectReference Include="..\Onidev.Shield.Assistent\Onidev.Shield.Assistent.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="$(EngineQuelle)\**\*"
+             Exclude="$(EngineQuelle)\tests\**;$(EngineQuelle)\tools\**;$(EngineQuelle)\**\*.md;$(EngineQuelle)\**\.git*\**;$(EngineQuelle)\**\.git*;$(EngineQuelle)\Berichte\**;$(EngineQuelle)\Quarantaene\**;$(EngineQuelle)\Logs\**;$(EngineQuelle)\**\*.bak;$(EngineQuelle)\**\*~;$(EngineQuelle)\**\*.tmp;$(EngineQuelle)\**\Thumbs.db;$(EngineQuelle)\**\desktop.ini"
+             Link="engine\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             IstEngine="true" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <None Include="..\..\tools\MockEngine.ps1" Link="tools\MockEngine.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EnginePflichtDatei Include="lib\Common.ps1;lib\Schutz.ps1;lib\Nativ.ps1;Start-Waechter.cmd" />
+    <EnginePflichtDatei Include="modules\Persistenz.ps1;modules\System.ps1;modules\Projekte.ps1;modules\Bibliotheken.ps1" />
+    <EnginePflichtDatei Include="modules\QuarantaeneBericht.ps1;modules\Bericht.ps1" />
+  </ItemGroup>
+
+  <Target Name="EngineVorhandenPruefen" BeforeTargets="BeforeBuild"
+          Condition="'$(Configuration)' == 'Release' and '$(EngineOptional)' != 'true'">
+    <Error Condition="!Exists('$(EngineQuelle)\Waechter.ps1')"
+           Text="Die Waechter-Engine fehlt: $(EngineQuelle)\Waechter.ps1. Release-Builds brauchen die echte Engine (Ordner engine\ befuellen; nur fuer reine GUI-Pruefbuilds: -p:EngineOptional=true)." />
+    <Error Condition="Exists('$(EngineQuelle)\Waechter.ps1') and !Exists('$(EngineQuelle)\%(EnginePflichtDatei.Identity)')"
+           Text="Die Waechter-Engine ist unvollstaendig: $(EngineQuelle)\%(EnginePflichtDatei.Identity) fehlt." />
+  </Target>
+
+  <Target Name="EngineManifestErzeugen" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <EngineManifestDatei>$(IntermediateOutputPath)engine-manifest.txt</EngineManifestDatei>
+    </PropertyGroup>
+    <ItemGroup>
+      <_EngineDatei Include="@(Content)" Condition="'%(Content.IstEngine)' == 'true'" />
+    </ItemGroup>
+    <GetFileHash Files="@(_EngineDatei)" Algorithm="SHA256" HashEncoding="hex" Condition="'@(_EngineDatei)' != ''">
+      <Output TaskParameter="Items" ItemName="_EngineHash" />
+    </GetFileHash>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(EngineManifestDatei)"
+                      Lines="# ONIDEV Shield Engine-Manifest (SHA256);@(_EngineHash->'%(FileHash)  %(Link)')"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(EngineManifestDatei)" LogicalName="Onidev.Shield.EngineManifest" />
+      <FileWrites Include="$(EngineManifestDatei)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

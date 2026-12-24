@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Onidev.Shield.Core</RootNamespace>
+    <AssemblyName>Onidev.Shield.Core</AssemblyName>
+    <AssemblyTitle>ONIDEV Shield Kern</AssemblyTitle>
+    <Description>Modelle, Engine-Anbindung (Protokoll v1), Einstellungen und Berichte.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Onidev.Shield.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,47 @@
+<UserControl x:Class="Onidev.Shield.App.Views.ClaudeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             Focusable="False">
+    <Grid>
+        <ContentControl Content="{Binding Seite}" Focusable="False" IsTabStop="False"
+                        Visibility="{Binding HatSeite, Converter={StaticResource Sichtbar}}" />
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                      Visibility="{Binding ZeigtHinweis, Converter={StaticResource Sichtbar}}">
+            <Grid Margin="{StaticResource AF.Seitenrand}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="760" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <c:Seitenkopf Titel="{Binding Titel}" Untertitel="{Binding Untertitel}" />
+
+                    <Border Style="{StaticResource AF.Panel}" Padding="24,22" Margin="0,20,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource AF.Icon}" Text="{x:Static c:Glyphen.Warnung}" Foreground="{DynamicResource AF.Hoch}"
+                                       VerticalAlignment="Top" Margin="0,3,14,0" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource AF.Text.H2}" Text="{Binding HinweisTitel}" />
+                                <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding HinweisText}" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource AF.Panel}" Padding="24,22" Margin="0,20,0,0"
+                            Visibility="{Binding HatFund, Converter={StaticResource Sichtbar}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Ausgewählter Fund" />
+                            <TextBlock Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="{Binding FundTitel}" Margin="0,4,0,0" />
+                            <Button Style="{StaticResource AF.Button.Secondary}" Content="Zurück zum Fund" HorizontalAlignment="Left" Margin="0,16,0,0"
+                                    Command="{Binding ZurueckCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

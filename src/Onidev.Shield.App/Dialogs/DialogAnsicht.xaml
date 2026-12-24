@@ -1,0 +1,68 @@
+<UserControl x:Class="Onidev.Shield.App.Dialogs.DialogAnsicht"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             Focusable="False">
+    <Border MinWidth="420" MaxWidth="560" Margin="32" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="{DynamicResource AF.Surface}" BorderBrush="{DynamicResource AF.Line}" BorderThickness="1" CornerRadius="12"
+            KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
+            KeyboardNavigation.DirectionalNavigation="Contained"
+            AutomationProperties.Name="{Binding Titel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="36" Height="36" CornerRadius="8" VerticalAlignment="Top" Margin="0,0,14,0" c:TonFarbe.Hintergrund="{Binding Ton}">
+                    <TextBlock Style="{StaticResource AF.Icon}" FontSize="18" Text="{Binding Glyph}" c:TonFarbe.Vordergrund="{Binding Ton}"
+                               HorizontalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource AF.Text.H2}" FontSize="20" LineHeight="26" Text="{Binding Titel}" />
+                    <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding Untertitel}" Margin="0,2,0,0"
+                               Visibility="{Binding HatUntertitel, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource AF.Text.Body}" Text="{Binding Text}"
+                               Visibility="{Binding Text, Converter={StaticResource NichtLeer}}" />
+
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HatOrt, Converter={StaticResource Sichtbar}}">
+                        <TextBlock Style="{StaticResource AF.Text.Feld}" Text="{Binding OrtTitel}" />
+                        <Border Style="{StaticResource AF.Box}" Margin="0,4,0,0" Padding="12,10">
+                            <TextBlock Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding Ort}" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HatVorschau, Converter={StaticResource Sichtbar}}">
+                        <TextBlock Style="{StaticResource AF.Text.Feld}" Text="{Binding VorschauTitel}" />
+                        <Border Style="{StaticResource AF.Box}" Margin="0,4,0,0" Padding="12,10" BorderThickness="1" BorderBrush="{DynamicResource AF.Line}">
+                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                <TextBlock Style="{StaticResource AF.Text.Mono}" LineHeight="20" c:SichtbarText.Text="{Binding Vorschau}" />
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+
+                    <CheckBox Margin="0,14,0,0" IsChecked="{Binding Geprueft}" Content="{Binding PruefungText}"
+                              Visibility="{Binding PruefungNoetig, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button x:Name="abbrechen" Content="{Binding AbbrechenText}" Command="{Binding AbbrechenCommand}"
+                        Visibility="{Binding ZeigtAbbrechen, Converter={StaticResource Sichtbar}}" Margin="0,0,10,0" />
+                <Button x:Name="bestaetigen" Style="{StaticResource AF.Button.Primary}" Content="{Binding BestaetigenText}"
+                        Command="{Binding BestaetigenCommand}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

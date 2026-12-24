@@ -1,0 +1,74 @@
+<Solution>
+  <Folder Name="/assets/">
+    <File Path="assets/app.ico" />
+    <File Path="assets/logo-256.png" />
+    <File Path="assets/logo-wordmark.svg" />
+    <File Path="assets/logo.svg" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path="build/Build.cmd" />
+    <File Path="build/Build.ps1" />
+    <File Path="build/BuildHilfen.ps1" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/ARCHITEKTUR.md" />
+    <File Path="docs/BENUTZERHANDBUCH.md" />
+    <File Path="docs/ENGINE-PROTOKOLL.md" />
+    <File Path="docs/ENTWICKLUNG.md" />
+  </Folder>
+  <Folder Name="/engine/">
+    <File Path="engine/Start-Waechter.cmd" />
+    <File Path="engine/Waechter.ps1" />
+  </Folder>
+  <Folder Name="/engine/lib/">
+    <File Path="engine/lib/Common.ps1" />
+    <File Path="engine/lib/Nativ.ps1" />
+    <File Path="engine/lib/Schutz.ps1" />
+  </Folder>
+  <Folder Name="/engine/modules/">
+    <File Path="engine/modules/Bericht.ps1" />
+    <File Path="engine/modules/Bibliotheken.ps1" />
+    <File Path="engine/modules/Persistenz.ps1" />
+    <File Path="engine/modules/Projekte.ps1" />
+    <File Path="engine/modules/QuarantaeneBericht.ps1" />
+    <File Path="engine/modules/System.ps1" />
+  </Folder>
+  <Folder Name="/engine/tests/">
+    <File Path="engine/tests/Invoke-WaechterTests.ps1" />
+    <File Path="engine/tests/Test-Bericht.ps1" />
+    <File Path="engine/tests/Test-Bibliotheken.ps1" />
+    <File Path="engine/tests/Test-Common.ps1" />
+    <File Path="engine/tests/Test-Engine.ps1" />
+    <File Path="engine/tests/Test-Persistenz.ps1" />
+    <File Path="engine/tests/Test-Projekte.ps1" />
+    <File Path="engine/tests/Test-Qualitaet.ps1" />
+    <File Path="engine/tests/Test-QuarantaeneBericht.ps1" />
+    <File Path="engine/tests/Test-Schutz.ps1" />
+    <File Path="engine/tests/Test-System.ps1" />
+  </Folder>
+  <Folder Name="/engine/tools/">
+    <File Path="engine/tools/Fix-Encoding.ps1" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="CHANGELOG.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="README.md" />
+    <File Path="SECURITY.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Onidev.Shield.App/Onidev.Shield.App.csproj" />
+    <Project Path="src/Onidev.Shield.Assistent/Onidev.Shield.Assistent.csproj" />
+    <Project Path="src/Onidev.Shield.Core/Onidev.Shield.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Onidev.Shield.Assistent.Tests/Onidev.Shield.Assistent.Tests.csproj" />
+    <Project Path="tests/Onidev.Shield.Core.Tests/Onidev.Shield.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <File Path="tools/Generate-Assets.ps1" />
+    <File Path="tools/MockEngine.ps1" />
+  </Folder>
+</Solution>

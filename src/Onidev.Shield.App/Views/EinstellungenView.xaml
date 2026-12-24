@@ -1,0 +1,154 @@
+<UserControl x:Class="Onidev.Shield.App.Views.EinstellungenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             xmlns:vm="clr-namespace:Onidev.Shield.App.ViewModels"
+             Focusable="False">
+    <UserControl.Resources>
+        <Style x:Key="Bereich" TargetType="Border" BasedOn="{StaticResource AF.Panel}">
+            <Setter Property="Padding" Value="24,22" />
+            <Setter Property="Margin" Value="0,20,0,0" />
+        </Style>
+        <Style x:Key="Unterpunkt" TargetType="TextBlock" BasedOn="{StaticResource AF.Text.Body}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Seite" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Grid Margin="{StaticResource AF.Seitenrand}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="760" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <c:Seitenkopf Titel="{Binding Titel}" Untertitel="{Binding Untertitel}" />
+
+                <Border Style="{StaticResource Bereich}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Darstellung" />
+                        <ListBox Style="{StaticResource AF.Segment}" ItemsSource="{Binding Darstellungen}" SelectedItem="{Binding Darstellung}"
+                                 Margin="0,14,0,0" AutomationProperties.Name="Darstellung" />
+                        <TextBlock Style="{StaticResource AF.Text.Muted}" Margin="0,10,0,0"
+                                   Text="Wie Windows folgt dem App-Modus aus den Windows-Einstellungen." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Bereich}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Scan" />
+
+                        <TextBlock Style="{StaticResource Unterpunkt}" Text="Zeitraum" Margin="0,14,0,0" />
+                        <TextBlock Style="{StaticResource AF.Text.Muted}" Margin="0,2,0,0"
+                                   Text="Wie weit der Scan in Protokollen und bei neuen Dateien zurückschaut." />
+                        <ComboBox ItemsSource="{Binding Zeitraeume}" SelectedItem="{Binding Zeitraum}" MinWidth="220" HorizontalAlignment="Left"
+                                  Margin="0,10,0,0" AutomationProperties.Name="Zeitraum" />
+
+                        <TextBlock Style="{StaticResource Unterpunkt}" Text="Projektordner" Margin="0,22,0,0" />
+                        <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding ProjektOrdnerText}" Margin="0,2,0,0" />
+                        <Border BorderBrush="{DynamicResource AF.Line}" BorderThickness="1" CornerRadius="8" Margin="0,10,0,0" Padding="14,4"
+                                Visibility="{Binding HatProjektOrdner, Converter={StaticResource Sichtbar}}">
+                            <ItemsControl ItemsSource="{Binding ProjektOrdner}" Focusable="False" AlternationCount="1000"
+                                          AutomationProperties.Name="Projektordner">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ProjektOrdnerViewModel}">
+                                        <Border x:Name="Zeile" BorderBrush="{DynamicResource AF.Line}" BorderThickness="0,1,0,0" Padding="0,6">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Entfernen"
+                                                        Margin="12,0,0,0" AutomationProperties.Name="{Binding Pfad, StringFormat='Entfernen: {0}'}"
+                                                        Command="{Binding DataContext.EntfernenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <TextBlock Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding Pfad}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource Self}}"
+                                                         Value="0">
+                                                <Setter TargetName="Zeile" Property="BorderThickness" Value="0" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <Button Style="{StaticResource AF.Button.Secondary.Kompakt}" Content="Ordner hinzufügen" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                c:Symbol.Glyph="{x:Static c:Glyphen.NeuerOrdner}" Command="{Binding HinzufuegenCommand}" />
+
+                        <Border Style="{StaticResource AF.Linie}" Margin="0,22,0,0" />
+
+                        <TextBlock Style="{StaticResource Unterpunkt}" Text="Engine und Daten" Margin="0,18,0,0" />
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Style="{StaticResource AF.Text.Muted}" Text="Engine" Margin="0,6,20,6" />
+                            <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource AF.Text.Body}" Text="{Binding EngineText}" Margin="0,6" />
+
+                            <TextBlock Grid.Row="1" Style="{StaticResource AF.Text.Muted}" Text="Pfad der Engine" Margin="0,6,20,6" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding EnginePfad}"
+                                       Margin="0,7" VerticalAlignment="Top" />
+                            <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Kopieren" Margin="12,2,0,2"
+                                    VerticalAlignment="Top" AutomationProperties.Name="Pfad der Engine kopieren" Command="{Binding EnginePfadKopierenCommand}" />
+
+                            <TextBlock Grid.Row="2" Style="{StaticResource AF.Text.Muted}" Text="Daten" Margin="0,6,20,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding DatenOrdner}"
+                                       Margin="0,7" VerticalAlignment="Top" />
+                            <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Ordner öffnen" Margin="12,2,0,2"
+                                    VerticalAlignment="Top" AutomationProperties.Name="Datenordner öffnen" Command="{Binding DatenOrdnerCommand}" />
+
+                            <TextBlock Grid.Row="3" Style="{StaticResource AF.Text.Muted}" Text="Protokolle" Margin="0,6,20,6" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding LogsOrdner}"
+                                       Margin="0,7" VerticalAlignment="Top" />
+                            <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Ordner öffnen" Margin="12,2,0,2"
+                                    VerticalAlignment="Top" AutomationProperties.Name="Protokollordner öffnen" Command="{Binding LogsCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Bereich}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Claude" />
+                        <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding ClaudeText}" Margin="0,10,0,0" />
+                        <Button Content="Schlüssel verwalten" HorizontalAlignment="Left" Margin="0,14,0,0" Command="{Binding SchluesselVerwaltenCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Bereich}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Über" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <c:LogoSchild Width="32" Height="32" VerticalAlignment="Top" Margin="0,0,14,0" AutomationProperties.Name="Logo" />
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Unterpunkt}" Text="{Binding ProduktZeile}" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" Text="{Binding AutorZeile}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid Margin="46,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource AF.Text.Muted}" Text="GitHub" Margin="0,3,20,3" />
+                            <Button Grid.Column="1" Style="{StaticResource AF.Button.Link}" Content="{Binding GithubText}" Margin="0,3"
+                                    Command="{Binding GithubCommand}" ToolTip="github.com/iamtherealcat im Browser öffnen" />
+                            <TextBlock Grid.Row="1" Style="{StaticResource AF.Text.Muted}" Text="E-Mail" Margin="0,3,20,3" />
+                            <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource AF.Button.Link}" Content="{Binding MailText}" Margin="0,3"
+                                    Command="{Binding MailCommand}" ToolTip="E-Mail schreiben" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

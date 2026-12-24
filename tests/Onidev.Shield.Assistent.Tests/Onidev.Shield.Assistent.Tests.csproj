@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Onidev.Shield.Assistent.Tests</RootNamespace>
+    <AssemblyName>Onidev.Shield.Assistent.Tests</AssemblyName>
+    <AssemblyTitle>ONIDEV Shield Assistent-Tests</AssemblyTitle>
+    <Description>Offline-Tests der Seite "Claude fragen" mit eigenem Mini-Testframework (ohne NuGet-Pakete, ohne Netzwerk).</Description>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Onidev.Shield.Assistent\Onidev.Shield.Assistent.csproj" />
+    <ProjectReference Include="..\..\src\Onidev.Shield.Core\Onidev.Shield.Core.csproj" />
+  </ItemGroup>
+
+</Project>

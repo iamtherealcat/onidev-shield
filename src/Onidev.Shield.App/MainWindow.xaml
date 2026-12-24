@@ -1,0 +1,133 @@
+<Window x:Class="Onidev.Shield.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+        xmlns:vm="clr-namespace:Onidev.Shield.App.ViewModels"
+        Title="{Binding FensterTitel}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1280" Height="800" MinWidth="1180" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AF.Bg}"
+        Foreground="{DynamicResource AF.Ink}"
+        FontFamily="{StaticResource AF.Font.Text}" FontSize="14"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="NavPunkt" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource AF.Ink2}" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource AF.FocusVisual.Innen}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Titel}" />
+            <Setter Property="ToolTip" Value="{Binding Tooltip}" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="700" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Flaeche" Background="Transparent" CornerRadius="8" />
+                            <Border x:Name="Schicht" Background="Transparent" CornerRadius="8" />
+                            <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}">
+                                <TextBlock x:Name="Symbol" Style="{StaticResource AF.Icon}" FontSize="20" Text="{Binding Glyph}"
+                                           Foreground="{TemplateBinding Foreground}" Margin="0,0,12,0" />
+                                <TextBlock x:Name="Beschriftung" Text="{Binding Titel}" FontSize="14" VerticalAlignment="Center"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Schicht" Property="Background" Value="{DynamicResource AF.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Flaeche" Property="Background" Value="{DynamicResource AF.BrandTint}" />
+                                <Setter TargetName="Beschriftung" Property="Foreground" Value="{DynamicResource AF.Ink}" />
+                                <Setter TargetName="Beschriftung" Property="FontWeight" Value="SemiBold" />
+                                <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource AF.Brand}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Wurzel">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource AF.Seitenleiste}" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource AF.Surface}" BorderBrush="{DynamicResource AF.Line}" BorderThickness="0,0,1,0" Padding="14,20">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,2">
+                    <c:LogoSchild Width="30" Height="30" Margin="0,0,10,0" AutomationProperties.Name="Logo" />
+                    <TextBlock Text="ONIDEV Shield" FontFamily="{StaticResource AF.Font.Display}" FontSize="17" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}" FontSize="12" Foreground="{DynamicResource AF.Ink2}" Margin="8,0" />
+
+                <Border DockPanel.Dock="Bottom" Margin="0,0,0,22" Padding="12" CornerRadius="10" BorderThickness="1"
+                        Background="{DynamicResource AF.Surface2}" BorderBrush="{DynamicResource AF.Line}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding AdminTitel}" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource AF.Text.Klein}" Text="{Binding AdminText}" Margin="0,10,0,0" />
+                        <Button Style="{StaticResource AF.Button.Secondary.Kompakt}" MinHeight="34" Padding="6,0" FontSize="12"
+                                Content="Als Administrator neu starten"
+                                HorizontalAlignment="Stretch" Margin="0,10,0,0" Command="{Binding AdminNeustartCommand}"
+                                Visibility="{Binding OhneAdmin, Converter={StaticResource Sichtbar}}" />
+                    </StackPanel>
+                </Border>
+
+                <ListBox x:Name="Navigation" Margin="0,22,0,22" ItemsSource="{Binding Navigation.Seiten}" SelectedItem="{Binding AktuelleSeite}"
+                         ItemContainerStyle="{StaticResource NavPunkt}" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Hauptnavigation" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="32,24,32,0" Visibility="{Binding Hinweise.Count, Converter={StaticResource NichtLeer}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="1180" />
+                </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False" AutomationProperties.Name="Hinweise" />
+            </Grid>
+
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Navigation.Seiten}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Grid />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SeiteViewModel}">
+                        <ContentControl Content="{Binding Anzeige}" Focusable="False" IsTabStop="False"
+                                        Visibility="{Binding IstAktiv, Converter={StaticResource Sichtbar}}"
+                                        c:Einblenden.WennWahr="{Binding IstAktiv}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ItemsControl Grid.RowSpan="2" ItemsSource="{Binding Toasts.Liste}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                          Margin="0,0,24,24" Focusable="False" AutomationProperties.Name="Rückmeldungen" />
+
+            <Border Grid.RowSpan="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,16,0" Padding="12,10" CornerRadius="8"
+                    BorderThickness="1" Background="{DynamicResource AF.Surface}" BorderBrush="{DynamicResource AF.Line}" IsHitTestVisible="False"
+                    Visibility="{Binding DevOverlay.Sichtbar, Converter={StaticResource Sichtbar}}">
+                <TextBlock Style="{StaticResource AF.Text.Mono}" Foreground="{DynamicResource AF.Ink2}" Text="{Binding DevOverlay.Text}"
+                           TextWrapping="NoWrap" />
+            </Border>
+        </Grid>
+
+        <Grid x:Name="DialogEbene" Grid.ColumnSpan="2" Background="{DynamicResource AF.Scrim}"
+              Visibility="{Binding Dialoge.Offen, Converter={StaticResource Sichtbar}}" c:Einblenden.Ausloeser="{Binding Dialoge.Aktuell}">
+            <ContentControl Content="{Binding Dialoge.Aktuell}" Focusable="False" IsTabStop="False" />
+        </Grid>
+    </Grid>
+</Window>

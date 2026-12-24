@@ -1,0 +1,98 @@
+<UserControl x:Class="Onidev.Shield.App.Views.KomplettScanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             xmlns:vm="clr-namespace:Onidev.Shield.App.ViewModels"
+             xmlns:v="clr-namespace:Onidev.Shield.App.Views"
+             Focusable="False">
+    <ScrollViewer x:Name="Seite" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Grid Margin="{StaticResource AF.Seitenrand}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1180" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <c:Seitenkopf Titel="{Binding Titel}" Untertitel="{Binding Kopfzeile}">
+                    <Button Style="{StaticResource AF.Button.Secondary.Kopf}" Content="Bericht öffnen" Command="{Binding Sitzung.BerichtOeffnenCommand}"
+                            Visibility="{Binding Sitzung.HatBericht, Converter={StaticResource Sichtbar}}" />
+                </c:Seitenkopf>
+
+                <Border Style="{StaticResource AF.Panel}" Padding="22,20" Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Ordner" />
+                        <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding OrdnerText}" Margin="0,4,0,0" />
+                        <Border BorderBrush="{DynamicResource AF.Line}" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,14,0,0"
+                                Visibility="{Binding Ordner.Count, Converter={StaticResource NichtLeer}}">
+                            <ListBox ItemsSource="{Binding Ordner}" SelectedItem="{Binding Ausgewaehlt}" MaxHeight="188"
+                                     AutomationProperties.Name="Ordner" IsEnabled="{Binding Sitzung.Laeuft, Converter={StaticResource Nicht}}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:WurzelViewModel}">
+                                        <Grid MinHeight="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding Aktiv}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                      AutomationProperties.Name="{Binding Pfad}" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource AF.Text.Mono}" FontSize="13" Text="{Binding Pfad}"
+                                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Pfad}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Style="{StaticResource AF.Text.Klein}" Text="{Binding ArtText}" Margin="16,0,4,0"
+                                                       TextWrapping="NoWrap" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Style="{StaticResource AF.Button.Secondary.Kompakt}" Content="Ordner hinzufügen" Margin="0,0,8,8"
+                                    c:Symbol.Glyph="{x:Static c:Glyphen.NeuerOrdner}" Command="{Binding HinzufuegenCommand}" />
+                            <Button Style="{StaticResource AF.Button.Secondary.Kompakt}" Content="Entfernen" Margin="0,0,8,8"
+                                    c:Symbol.Glyph="{x:Static c:Glyphen.Minus}" Command="{Binding EntfernenCommand}"
+                                    AutomationProperties.Name="Ausgewählten Ordner entfernen" />
+                            <Button Style="{StaticResource AF.Button.Quiet}" MinHeight="32" FontSize="13" Content="Standardordner wiederherstellen"
+                                    Margin="0,0,8,8" c:Symbol.Glyph="{x:Static c:Glyphen.Rueckgaengig}" Command="{Binding StandardCommand}" />
+                        </WrapPanel>
+                        <Border Style="{StaticResource AF.Linie}" Margin="0,8,0,16" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox VerticalAlignment="Center" Margin="0,0,16,0" IsChecked="{Binding MitDefender}"
+                                      AutomationProperties.Name="Zusätzlich mit Windows Defender prüfen (dauert länger)"
+                                      IsEnabled="{Binding Sitzung.Laeuft, Converter={StaticResource Nicht}}">
+                                <TextBlock Text="Zusätzlich mit Windows Defender prüfen (dauert länger)" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource AF.Button.Primary.Gross}" Content="{Binding StartText}" Command="{Binding StartCommand}"
+                                        Visibility="{Binding Sitzung.Laeuft, Converter={StaticResource Unsichtbar}}" />
+                                <Button Style="{StaticResource AF.Button.Secondary.Gross}" Content="Abbrechen" c:Symbol.Glyph="{x:Static c:Glyphen.Stopp}"
+                                        Command="{Binding Sitzung.StopCommand}" AutomationProperties.Name="Complete Scan abbrechen"
+                                        Visibility="{Binding Sitzung.Laeuft, Converter={StaticResource Sichtbar}}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <ContentControl Content="{Binding Sitzung}" ContentTemplate="{StaticResource AF.SitzungStartHinweise}" Focusable="False" />
+
+                <Border Style="{StaticResource AF.Panel}" Padding="22,16" Margin="0,20,0,0"
+                        Visibility="{Binding Sitzung.HatModule, Converter={StaticResource Sichtbar}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Abschnitt}" Text="Fortschritt" />
+                        <ItemsControl ItemsSource="{Binding Sitzung.Module}" ItemTemplate="{StaticResource AF.ModulFortschritt}" Margin="0,8,0,0"
+                                      Focusable="False" AutomationProperties.Name="Fortschritt je Bereich" />
+                    </StackPanel>
+                </Border>
+
+                <ContentControl Content="{Binding Sitzung}" ContentTemplate="{StaticResource AF.SitzungMeldungen}" Focusable="False" />
+
+                <v:FundBereich DataContext="{Binding Sitzung.Funde}" Margin="0,20,0,0" MinHeight="420"
+                               Height="{Binding ViewportHeight, ElementName=Seite, Converter={StaticResource Abzug}, ConverterParameter=112}" />
+
+                <v:Protokoll DataContext="{Binding Sitzung}" Margin="0,20,0,0" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

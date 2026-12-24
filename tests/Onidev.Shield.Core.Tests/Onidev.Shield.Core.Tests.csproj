@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Onidev.Shield.Core.Tests</RootNamespace>
+    <AssemblyName>Onidev.Shield.Core.Tests</AssemblyName>
+    <AssemblyTitle>ONIDEV Shield Kern-Tests</AssemblyTitle>
+    <Description>Konsolen-Testlauf mit eigenem Mini-Testframework (ohne NuGet-Pakete).</Description>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Onidev.Shield.Core\Onidev.Shield.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\tools\MockEngine.ps1" Link="tools\MockEngine.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

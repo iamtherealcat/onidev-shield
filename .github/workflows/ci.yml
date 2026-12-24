@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build OnidevShield.slnx -c Debug
+      - name: Test core
+        run: dotnet tests/Onidev.Shield.Core.Tests/bin/Debug/net10.0-windows/Onidev.Shield.Core.Tests.dll
+      - name: Test assistant
+        run: dotnet tests/Onidev.Shield.Assistent.Tests/bin/Debug/net10.0-windows/Onidev.Shield.Assistent.Tests.dll
+
+  engine:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      WAECHTER_TEST_ZEITFAKTOR: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [Common, Schutz, Engine, Persistenz, System, Projekte, Bibliotheken, QuarantaeneBericht, Bericht, Qualitaet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test ${{ matrix.group }}
+        shell: powershell
+        run: .\engine\tests\Invoke-WaechterTests.ps1 -Gruppe ${{ matrix.group }}

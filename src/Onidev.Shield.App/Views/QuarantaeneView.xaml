@@ -1,0 +1,105 @@
+<UserControl x:Class="Onidev.Shield.App.Views.QuarantaeneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             xmlns:vm="clr-namespace:Onidev.Shield.App.ViewModels"
+             Focusable="False">
+    <Grid Margin="{StaticResource AF.Seitenrand}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="1040" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <c:Seitenkopf Titel="{Binding Titel}" Untertitel="{Binding Kopfzeile}">
+            <Button Content="Aktualisieren" c:Symbol.Glyph="{x:Static c:Glyphen.Aktualisieren}" Command="{Binding AktualisierenCommand}" />
+        </c:Seitenkopf>
+
+        <Border Grid.Row="1" Margin="0,20,0,0" Padding="14,12" CornerRadius="8" Background="{DynamicResource AF.KritischTint}"
+                AutomationProperties.Name="{Binding FehlerText, TargetNullValue=''}" Visibility="{Binding HatFehler, Converter={StaticResource Sichtbar}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource AF.Icon}" Text="{x:Static c:Glyphen.KreisX}" Foreground="{DynamicResource AF.Kritisch}"
+                           VerticalAlignment="Top" Margin="0,2,12,0" />
+                <TextBlock Grid.Column="1" Style="{StaticResource AF.Text.Body}" Text="{Binding FehlerText}" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource AF.Panel}" Padding="0" Margin="0,20,0,0" VerticalAlignment="Top">
+            <Grid>
+                <ListBox ItemsSource="{Binding Eintraege}" Padding="6" ItemContainerStyle="{StaticResource AF.ListItem}"
+                         VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Quarantäne"
+                         Visibility="{Binding HatEintraege, Converter={StaticResource Sichtbar}}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:QuarantaeneEintragViewModel}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="{Binding Titel}" />
+                                    <TextBlock Style="{StaticResource AF.Text.Klein}" Margin="0,2,0,0">
+                                        <Run Text="{Binding ArtText, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding ZeitText, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource AF.Text.Mono}" Foreground="{DynamicResource AF.Ink2}" Text="{Binding Ort}" Margin="0,4,0,0"
+                                               Visibility="{Binding HatOrt, Converter={StaticResource Sichtbar}}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource AF.Button.Symbol}" c:Symbol.Glyph="{x:Static c:Glyphen.Kopieren}" Margin="0,0,6,0"
+                                            AutomationProperties.Name="Ort kopieren" ToolTip="Ort kopieren"
+                                            Command="{Binding DataContext.OrtKopierenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" Visibility="{Binding HatOrt, Converter={StaticResource Sichtbar}}" />
+                                    <Button Style="{StaticResource AF.Button.Secondary.Kompakt}" Content="Wiederherstellen"
+                                            c:Symbol.Glyph="{x:Static c:Glyphen.Rueckgaengig}"
+                                            Command="{Binding DataContext.WiederherstellenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Margin="40,48" HorizontalAlignment="Center" Visibility="{Binding IstLeer, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Style="{StaticResource AF.Icon}" FontSize="32" Text="{x:Static c:Glyphen.Quarantaene}" HorizontalAlignment="Center" />
+                    <TextBlock Style="{StaticResource AF.Text.H2}" Text="Nichts in Quarantäne." HorizontalAlignment="Center" Margin="0,14,0,0" />
+                    <TextBlock Style="{StaticResource AF.Text.Muted}" MaxWidth="440" TextAlignment="Center" Margin="0,6,0,0"
+                               Text="Wenn du einen Fund in die Quarantäne verschiebst, steht er hier. Jeder Eintrag lässt sich wiederherstellen." />
+                </StackPanel>
+
+                <TextBlock Margin="22,20">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource AF.Text.Muted}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Laedt}" Value="True" />
+                                        <Condition Binding="{Binding HatEintraege}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Text" Value="Die Quarantäne wird geladen." />
+                                </MultiDataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Geladen}" Value="False" />
+                                        <Condition Binding="{Binding Laedt}" Value="False" />
+                                        <Condition Binding="{Binding HatFehler}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Text" Value="Die Quarantäne lässt sich anzeigen, sobald die Engine bereit ist." />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,223 @@
+<UserControl x:Class="Onidev.Shield.App.Views.FundBereich"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Onidev.Shield.App.Controls"
+             xmlns:vm="clr-namespace:Onidev.Shield.App.ViewModels"
+             Focusable="False">
+    <UserControl.Resources>
+        <DataTemplate x:Key="FundZeile" DataType="{x:Type vm:FundViewModel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ContentControl Style="{StaticResource AF.SeverityBadge}" Content="{Binding SchwereText}" Width="70" Margin="0,1,12,0" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock x:Name="Titel" Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="{Binding Titel}" />
+                    <Grid Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource AF.Text.Mono}" Foreground="{DynamicResource AF.Ink2}" Text="{Binding OrtKurz}"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="Zustand" Grid.Column="1" Style="{StaticResource AF.Text.Klein}" Text="{Binding StatusText}" Margin="10,0,0,0"
+                                   TextWrapping="NoWrap" Visibility="{Binding HatStatus, Converter={StaticResource Sichtbar}}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Erledigt}" Value="True">
+                    <Setter TargetName="Titel" Property="Foreground" Value="{DynamicResource AF.Ink2}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:FundStatus.Fehlgeschlagen}">
+                    <Setter TargetName="Zustand" Property="Foreground" Value="{DynamicResource AF.Kritisch}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="420" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" MinWidth="420" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource AF.Panel}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AF.Line}" Padding="16,14,16,8">
+                    <StackPanel>
+                        <ListBox Style="{StaticResource AF.ChipListe}" ItemsSource="{Binding Filter}" SelectedItem="{Binding AktiverFilter}"
+                                 DisplayMemberPath="Beschriftung" AutomationProperties.Name="Filter" />
+                        <Grid Margin="0,0,0,6">
+                            <TextBox Text="{Binding Suchtext, UpdateSourceTrigger=PropertyChanged}" MinHeight="34" Padding="34,0,10,0"
+                                     c:Platzhalter.Text="Suchen" AutomationProperties.Name="Funde durchsuchen" />
+                            <TextBlock Style="{StaticResource AF.Icon}" Text="{x:Static c:Glyphen.Suche}" Margin="12,0,0,0"
+                                       HorizontalAlignment="Left" IsHitTestVisible="False" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Ansicht}" SelectedItem="{Binding Ausgewaehlt}" IsSynchronizedWithCurrentItem="False"
+                         ItemTemplate="{StaticResource FundZeile}" ItemContainerStyle="{StaticResource AF.ListItem}" Padding="6"
+                         VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Funde" />
+                <TextBlock Grid.Row="1" Style="{StaticResource AF.Text.Muted}" Text="{Binding LeerText}" Margin="24" TextAlignment="Center"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="320"
+                           Visibility="{Binding IstLeer, Converter={StaticResource Sichtbar}}" />
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                            Visibility="{Binding KeineTreffer, Converter={StaticResource Sichtbar}}">
+                    <TextBlock Style="{StaticResource AF.Text.Muted}" Text="Keine Funde für diese Auswahl." TextAlignment="Center" />
+                    <Button Style="{StaticResource AF.Button.Link}" Content="Filter zurücksetzen" HorizontalAlignment="Center" Margin="0,8,0,0"
+                            Command="{Binding FilterZuruecksetzenCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource AF.Panel}" Padding="0">
+            <Grid>
+                <TextBlock Style="{StaticResource AF.Text.Muted}" Margin="32" MaxWidth="320" TextAlignment="Center"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="Wähl links einen Fund aus. Hier stehen dann Beschreibung, Ort und Empfehlung."
+                           Visibility="{Binding HatAuswahl, Converter={StaticResource Unsichtbar}}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                              Visibility="{Binding HatAuswahl, Converter={StaticResource Sichtbar}}">
+                    <StackPanel DataContext="{Binding Ausgewaehlt}" Margin="24,22,24,24">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl Style="{StaticResource AF.SeverityBadge}" Content="{Binding SchwereText}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource AF.Text.Muted}" FontSize="13" Text="{Binding KategorieText}" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource AF.Text.Titel}" Text="{Binding Titel}" Margin="0,16,0,0" />
+                        <TextBlock Style="{StaticResource AF.Text.Body}" LineHeight="21" Text="{Binding Beschreibung}" Margin="0,16,0,0"
+                                   Visibility="{Binding Beschreibung, Converter={StaticResource NichtLeer}}" />
+
+                        <StackPanel Margin="0,16,0,0" Visibility="{Binding Ort, Converter={StaticResource NichtLeer}}">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource AF.Text.Feld}" Text="Ort" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Kopieren"
+                                        AutomationProperties.Name="Ort kopieren"
+                                        Command="{Binding DataContext.OrtKopierenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Im Explorer zeigen" Margin="0,0,6,0"
+                                        Command="{Binding DataContext.InExplorerZeigenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Visibility="{Binding HatDatei, Converter={StaticResource Sichtbar}}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource AF.Text.Mono}" FontSize="13.5" LineHeight="20" Text="{Binding Ort}" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <WrapPanel Margin="0,12,0,0">
+                            <StackPanel Margin="0,0,40,0" Visibility="{Binding Name, Converter={StaticResource NichtLeer}}">
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Name" />
+                                <TextBlock Style="{StaticResource AF.Text.Mono}" FontSize="13.5" LineHeight="20" Text="{Binding Name}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,40,0" Visibility="{Binding ZeileText, Converter={StaticResource NichtLeer}}">
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Zeile" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" Text="{Binding ZeileText}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Gefunden" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" Text="{Binding ZeitText}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <StackPanel Margin="0,12,0,0" Visibility="{Binding HatSha256, Converter={StaticResource Sichtbar}}">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource AF.Text.Feld}" Text="SHA-256" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Kopieren"
+                                        AutomationProperties.Name="SHA-256 kopieren"
+                                        Command="{Binding DataContext.Sha256KopierenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource AF.Text.Mono}" FontSize="13.5" LineHeight="20" Text="{Binding Sha256}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <WrapPanel Margin="0,12,0,0" Visibility="{Binding HatBinaerAngaben, Converter={StaticResource Sichtbar}}">
+                            <StackPanel Margin="0,0,40,0" Visibility="{Binding SignaturText, Converter={StaticResource NichtLeer}}">
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Signatur" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" FontWeight="SemiBold" Text="{Binding SignaturText}"
+                                           c:TonFarbe.Vordergrund="{Binding SignaturTon}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,40,0" Visibility="{Binding Signierer, Converter={StaticResource NichtLeer}}">
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Signierer" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" Text="{Binding Signierer}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding Dateityp, Converter={StaticResource NichtLeer}}">
+                                <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Dateityp" />
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" Text="{Binding Dateityp}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <StackPanel Margin="0,12,0,0" Visibility="{Binding HatIndikatoren, Converter={StaticResource Sichtbar}}">
+                            <TextBlock Style="{StaticResource AF.Text.Feld}" Text="Merkmale" />
+                            <ItemsControl ItemsSource="{Binding Indikatoren}" Focusable="False" Margin="0,2,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource AF.Text.Body}" FontSize="13.5" Text="{Binding}" Margin="0,1,0,1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,16,0,0" Visibility="{Binding HatWert, Converter={StaticResource Sichtbar}}">
+                            <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource AF.Text.Feld}" Text="Wert, versteckte Zeichen sichtbar gemacht"
+                                           VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AF.Button.Secondary.Klein}" Content="Kopieren"
+                                        AutomationProperties.Name="Wert kopieren"
+                                        Command="{Binding DataContext.WertKopierenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DockPanel>
+                            <Border Style="{StaticResource AF.Box}" BorderThickness="1" BorderBrush="{DynamicResource AF.Line}">
+                                <TextBlock Style="{StaticResource AF.Text.Mono}" LineHeight="21" c:SichtbarText.Text="{Binding Wert}" />
+                            </Border>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource AF.Box}" Margin="0,16,0,0" Visibility="{Binding IstBekannt, Converter={StaticResource Sichtbar}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="Bekannter Eintrag" />
+                                <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding Whitelist}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AF.Box}" Margin="0,16,0,0" Visibility="{Binding Empfehlung, Converter={StaticResource NichtLeer}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="Empfehlung" />
+                                <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding Empfehlung}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource AF.Text.Klein}" Margin="0,12,0,0"
+                                   Text="Einige Angaben sind gekürzt. Vollständig stehen sie im Bericht."
+                                   Visibility="{Binding Gekuerzt, Converter={StaticResource Sichtbar}}" />
+
+                        <StackPanel Margin="0,16,0,0" Visibility="{Binding HatStatus, Converter={StaticResource Sichtbar}}">
+                            <TextBlock Style="{StaticResource AF.Text.Body}" FontWeight="SemiBold" Text="{Binding StatusText}"
+                                       c:TonFarbe.Vordergrund="{Binding StatusTon}" />
+                            <TextBlock Style="{StaticResource AF.Text.Muted}" Text="{Binding ErgebnisText}" Margin="0,2,0,0"
+                                       Visibility="{Binding ErgebnisText, Converter={StaticResource NichtLeer}}" />
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource AF.Text.Klein}" Text="{Binding AktionHinweis}" Margin="0,16,0,0"
+                                   Visibility="{Binding AktionHinweis, Converter={StaticResource NichtLeer}}" />
+
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Style="{StaticResource AF.Button.Primary.Gross}" Content="{Binding AktionText}" Margin="0,0,10,10"
+                                    IsEnabled="{Binding KannAktion}" Visibility="{Binding AktionMoeglich, Converter={StaticResource Sichtbar}}"
+                                    Command="{Binding DataContext.AktionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                            <Button Style="{StaticResource AF.Button.Secondary.Gross}" Content="Bericht öffnen" Margin="0,0,10,10"
+                                    Command="{Binding DataContext.BerichtOeffnenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <Button Style="{StaticResource AF.Button.Secondary.Gross}" Content="Claude fragen" Margin="0,0,10,10"
+                                    Command="{Binding DataContext.ClaudeFragenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

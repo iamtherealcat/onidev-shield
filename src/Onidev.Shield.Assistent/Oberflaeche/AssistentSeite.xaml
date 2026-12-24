@@ -1,0 +1,276 @@
+<UserControl x:Class="Onidev.Shield.Assistent.Oberflaeche.AssistentSeite"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="clr-namespace:Onidev.Shield.Assistent.Oberflaeche"
+             xmlns:d="clr-namespace:Onidev.Shield.Assistent.Darstellung"
+             Background="{DynamicResource AF.Bg}"
+             Foreground="{DynamicResource AF.Ink}"
+             FontFamily="{DynamicResource AF.Font.Text}"
+             FontSize="14"
+             AutomationProperties.Name="Claude fragen">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Sichtbar" />
+
+        <DataTemplate DataType="{x:Type o:NutzerEintragViewModel}">
+            <Border Background="{DynamicResource AF.Surface2}" CornerRadius="8" Padding="16,12" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Du" Style="{DynamicResource AF.Text.Klein}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding Text, Mode=OneTime}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding WiederholungsHinweis, Mode=OneTime}" Style="{DynamicResource AF.Text.Klein}" TextWrapping="Wrap"
+                               Margin="0,8,0,0" Visibility="{Binding IstWiederholung, Mode=OneTime, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type o:AntwortEintragViewModel}">
+            <Border Background="{DynamicResource AF.Surface}" BorderBrush="{DynamicResource AF.Line}" BorderThickness="1"
+                    CornerRadius="8" Padding="16,12" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Claude" Style="{DynamicResource AF.Text.Klein}" Margin="0,0,0,4"
+                               ToolTip="{Binding ModellHinweis, Mode=OneTime}"
+                               Visibility="{Binding ZeigtRolle, Mode=OneTime, Converter={StaticResource Sichtbar}}" />
+                    <d:MarkdownAnzeige Markdown="{Binding Text, Mode=OneWay}" AutomationProperties.Name="Antwort von Claude" />
+                    <TextBlock Text="{Binding StatusText, Mode=OneWay}" Style="{DynamicResource AF.Text.Klein}" Margin="0,8,0,0"
+                               Visibility="{Binding HatStatus, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type o:SchrittEintragViewModel}">
+            <d:VerweisZeile VerweisText="{Binding Text, Mode=OneTime}" Style="{DynamicResource AF.Text.Klein}" Margin="16,0,16,12" />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type o:HinweisEintragViewModel}">
+            <Border x:Name="Rahmen" BorderBrush="{DynamicResource AF.Line}" BorderThickness="1" CornerRadius="8"
+                    Padding="16,12" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Text, Mode=OneTime}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap" />
+                    <Button Content="{Binding WiederholungsText, Mode=OneTime}" Command="{Binding WiederholenBefehl, Mode=OneTime}"
+                            Style="{DynamicResource AF.Button.Secondary}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Visibility="{Binding HatWiederholung, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IstFehler, Mode=OneTime}" Value="True">
+                    <Setter TargetName="Rahmen" Property="BorderBrush" Value="{DynamicResource AF.Kritisch}" />
+                    <Setter TargetName="Rahmen" Property="Background" Value="{DynamicResource AF.KritischTint}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="32,32,32,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="760" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Bottom" Margin="0,0,16,0">
+                        <TextBlock Text="Claude fragen" Style="{DynamicResource AF.Text.H1}" />
+                        <TextBlock Text="{x:Static o:AssistentViewModel.UntertitelText}" Style="{DynamicResource AF.Text.Muted}"
+                                   TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" MinWidth="260" Margin="0,0,8,0" VerticalAlignment="Bottom"
+                              Style="{DynamicResource AF.ComboBox}"
+                              ItemsSource="{Binding Modelle, Mode=OneTime}"
+                              SelectedItem="{Binding GewaehltesModell, Mode=TwoWay}"
+                              IsEnabled="{Binding KannModellWaehlen, Mode=OneWay}"
+                              AutomationProperties.Name="Modell" />
+                    <Button Grid.Column="2" Content="Neues Gespräch" Command="{Binding NeuesGespraechBefehl, Mode=OneTime}"
+                            Style="{DynamicResource AF.Button.Secondary}" VerticalAlignment="Bottom" />
+                </Grid>
+
+                <Border Style="{DynamicResource AF.Panel}" Margin="0,0,0,16"
+                        Visibility="{Binding SchluesselPanelSichtbar, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                    <StackPanel>
+                        <TextBlock Text="Dein Schlüssel von Anthropic" Style="{DynamicResource AF.Text.H2}" />
+                        <TextBlock Text="{x:Static o:AssistentViewModel.SchluesselHinweis}" Style="{DynamicResource AF.Text.Muted}"
+                                   TextWrapping="Wrap" Margin="0,4,0,4" />
+                        <TextBlock Text="{Binding SchluesselText, Mode=OneWay}" Style="{DynamicResource AF.Text.Muted}" TextWrapping="Wrap"
+                                   Margin="0,0,0,12" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <PasswordBox x:Name="SchluesselFeld" Style="{DynamicResource AF.PasswordBox}" VerticalAlignment="Center"
+                                         AutomationProperties.Name="Schlüssel von Anthropic" KeyDown="SchluesselFeld_KeyDown" />
+                            <Button Grid.Column="1" Content="{Binding SchluesselSpeichernText, Mode=OneWay}" Style="{DynamicResource AF.Button.Primary}"
+                                    Margin="8,0,0,0" VerticalAlignment="Center" Click="SchluesselSpeichern_Click" />
+                        </Grid>
+                        <TextBlock Text="{Binding SchluesselFehler, Mode=OneWay}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AF.Kritisch}" Margin="0,8,0,0"
+                                   Visibility="{Binding HatSchluesselFehler, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Schlüssel-Seite öffnen" Command="{Binding SchluesselSeiteBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Link}" Margin="0,0,16,0" />
+                            <Button Content="Schlüssel löschen" Command="{Binding SchluesselLoeschenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Quiet}" Margin="0,0,16,0"
+                                    Visibility="{Binding HatSchluessel, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                            <Button Content="Schließen" Command="{Binding SchluesselSchliessenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Quiet}"
+                                    Visibility="{Binding HatSchluessel, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource AF.Surface}" BorderBrush="{DynamicResource AF.Line}"
+                        BorderThickness="1" CornerRadius="8" Padding="16,10" Margin="0,0,0,16"
+                        Visibility="{Binding HatMeldung, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Meldung, Mode=OneWay}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Button Grid.Column="1" Content="Ausblenden" Command="{Binding MeldungSchliessenBefehl, Mode=OneTime}"
+                                Style="{DynamicResource AF.Button.Quiet}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ScrollViewer x:Name="VerlaufScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False" ScrollChanged="VerlaufScroller_ScrollChanged"
+                          Visibility="{Binding HatEintraege, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                <Grid Margin="32,0,32,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="760" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Eintraege, Mode=OneTime}" Focusable="False" />
+                        <TextBlock Text="Claude arbeitet …" Style="{DynamicResource AF.Text.Muted}" Margin="16,0,16,16"
+                                   Visibility="{Binding Laeuft, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <Grid Margin="32,0,32,0" Visibility="{Binding IstLeer, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="760" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="560" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static o:AssistentViewModel.LeerText}" Style="{DynamicResource AF.Text.Body}"
+                               TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,20" />
+                    <ItemsControl ItemsSource="{Binding BeispielFragen, Mode=OneTime}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Style="{DynamicResource AF.Button.Secondary}" Margin="0,0,0,8"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Command="{Binding DataContext.BeispielFrageBefehl, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="32,0,32,0" Visibility="{Binding Laedt, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="760" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Static o:AssistentViewModel.LadeText}" Style="{DynamicResource AF.Text.Muted}"
+                           TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="32,0,32,32">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="760" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{DynamicResource AF.Panel}" Margin="0,8,0,0"
+                        Visibility="{Binding EinwilligungOffen, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding EinwilligungsAnzeige, Mode=OneWay}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Content="Zustimmen" Command="{Binding EinwilligenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Primary}" Margin="0,0,8,0" />
+                            <Button Content="Abbrechen" Command="{Binding EinwilligungAbbrechenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Secondary}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource AF.Panel}" Margin="0,8,0,0"
+                        Visibility="{Binding DetailsOffen, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static o:AssistentViewModel.DetailsText}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap" />
+                        <Button Content="Schließen" Command="{Binding DetailsSchliessenBefehl, Mode=OneTime}"
+                                Style="{DynamicResource AF.Button.Secondary}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource AF.Panel}" Margin="0,8,0,0"
+                        Visibility="{Binding LoeschBestaetigungOffen, Mode=OneWay, Converter={StaticResource Sichtbar}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding LoeschFrage, Mode=OneWay}" Style="{DynamicResource AF.Text.Body}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Content="Gespräch löschen" Command="{Binding LoeschenBestaetigenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Primary}" Margin="0,0,8,0" />
+                            <Button Content="Abbrechen" Command="{Binding LoeschenAbbrechenBefehl, Mode=OneTime}"
+                                    Style="{DynamicResource AF.Button.Secondary}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="EingabeFeld" Style="{DynamicResource AF.TextBox}"
+                             Text="{Binding Eingabe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="200" MaxLength="20000"
+                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                             AutomationProperties.Name="Deine Frage an Claude" PreviewKeyDown="EingabeFeld_PreviewKeyDown" />
+                    <Button Grid.Column="1" Content="Senden" Command="{Binding SendenBefehl, Mode=OneTime}"
+                            Style="{DynamicResource AF.Button.Primary}" Margin="8,0,0,0" VerticalAlignment="Bottom"
+                            Visibility="{Binding KeinLauf, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                    <Button Grid.Column="1" Content="Stopp" Command="{Binding StoppBefehl, Mode=OneTime}"
+                            Style="{DynamicResource AF.Button.Secondary}" Margin="8,0,0,0" VerticalAlignment="Bottom"
+                            Visibility="{Binding Laeuft, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{DynamicResource AF.Text.Klein}" TextWrapping="Wrap">
+                            <Run Text="{x:Static o:AssistentViewModel.FussText}" />
+                            <Hyperlink Command="{Binding DetailsBefehl, Mode=OneTime}" Foreground="{DynamicResource AF.Brand}"
+                                       AutomationProperties.Name="Details zur Datenweitergabe">Details</Hyperlink>
+                        </TextBlock>
+                        <TextBlock Text="{Binding VerbrauchText, Mode=OneWay}" Style="{DynamicResource AF.Text.Klein}" TextWrapping="Wrap"
+                                   Visibility="{Binding HatVerbrauch, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <CheckBox Content="Websuche erlauben" IsChecked="{Binding WebsucheErlaubt, Mode=TwoWay}"
+                                  Style="{DynamicResource AF.CheckBox}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <Button Content="Gespräch löschen" Command="{Binding GespraechLoeschenBefehl, Mode=OneTime}"
+                                Style="{DynamicResource AF.Button.Quiet}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="Schlüssel verwalten" Command="{Binding SchluesselBereichBefehl, Mode=OneTime}"
+                                Style="{DynamicResource AF.Button.Quiet}" VerticalAlignment="Center"
+                                Visibility="{Binding HatSchluessel, Mode=OneWay, Converter={StaticResource Sichtbar}}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
